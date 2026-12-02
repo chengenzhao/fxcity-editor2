@@ -32,6 +32,7 @@ public class MainMenu extends MenuBar {
   public static final String ITEMS = "items";
   public static final String KEY_FRAMES = "keyFrames";
   public static final String INHERITANCE = "inheritance";
+  public static final String TOTAL_TIME = "totalTime";
 
   public MainMenu() {
     fileMenu.getItems().addAll(save, load, clear, clearBitmap);
@@ -54,6 +55,7 @@ public class MainMenu extends MenuBar {
               var items = json.getJsonArray(ITEMS);
               var frames = json.getJsonArray(KEY_FRAMES);
               var inheritance = json.getJsonArray(INHERITANCE);
+              var totalTime = json.containsKey(TOTAL_TIME) ? json.getDouble(TOTAL_TIME) : 1.0;
               //build items
               for (var obj : items) {
                 if (obj instanceof JsonObject object) {
@@ -77,6 +79,9 @@ public class MainMenu extends MenuBar {
                 }
               }
 
+              //adjust total time
+              EditorApp.getEditorApp().bottomPane.totalTime.setText(totalTime + "");
+
               for (int i = 0; i < frames.size(); i++) {
                 var kfs = frames.getJsonArray(i);
                 var item = EditorApp.getEditorApp().leftColumn.getTreeItems().get(i);
@@ -85,7 +90,7 @@ public class MainMenu extends MenuBar {
                   var dataJson = kfs.getJsonObject(j);
                   rect.setX(dataJson.getDouble(RotateJsonKeys.X.key()));
                   rect.setY(dataJson.getDouble(RotateJsonKeys.Y.key()));
-                  if(dataJson.containsKey(RotateJsonKeys.OPACITY.key())){
+                  if (dataJson.containsKey(RotateJsonKeys.OPACITY.key())) {
                     rect.getNode().setOpacity(dataJson.getDouble(RotateJsonKeys.OPACITY.key()));
                   }
                   var r = dataJson.getJsonArray(RotateJsonKeys.ROTATES.key()).getJsonObject(0);
@@ -135,6 +140,7 @@ public class MainMenu extends MenuBar {
         json.put(ITEMS, buildItemJson());
         json.put(KEY_FRAMES, EditorApp.getEditorApp().bottomPane.buildTransitionJson());
         json.put(INHERITANCE, buildInheritanceJson());
+        json.put(TOTAL_TIME, EditorApp.getEditorApp().bottomPane.totalTime.getValue());
         Files.write(Paths.get(file.getPath()), json.toString().getBytes());
       } catch (IOException e) {
         throw new RuntimeException(e);
