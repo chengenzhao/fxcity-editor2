@@ -96,7 +96,7 @@ public class MainMenu extends MenuBar {
                   var r = dataJson.getJsonArray(RotateJsonKeys.ROTATES.key()).getJsonObject(0);
                   rect.getRotation().setPivotX(r.getDouble(RotateJsonKeys.PIVOT_X.key()));
                   rect.getRotation().setPivotY(r.getDouble(RotateJsonKeys.PIVOT_Y.key()));
-                  rect.getRotation().setAngle(r.getInteger(RotateJsonKeys.ANGLE.key()));
+                  rect.getRotation().setAngle(r.getDouble(RotateJsonKeys.ANGLE.key()));
                   rect.update();
                 }
               }
