@@ -170,6 +170,7 @@ public class RightColumn extends GridPane {
     pivotY.prefWidthProperty().bind(pivotX.prefWidthProperty());
     pivotY.valueProperty().bindBidirectional(rect.getRotation().pivotYProperty());
     pivotY.valueProperty().addListener((_, _, newV) -> {
+      if(rect == null) return;
       if (newV.doubleValue() > rect.getY() + rect.getHeight())
         pivotY.valueProperty().set(rect.getY() + rect.getHeight());
       if (newV.doubleValue() < rect.getY()) pivotY.valueProperty().set(rect.getY());
