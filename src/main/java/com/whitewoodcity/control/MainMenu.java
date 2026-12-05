@@ -9,6 +9,7 @@ import com.whitewoodcity.fxcityeditor.GameApp;
 import com.whitewoodcity.node.EditableRectangle;
 import io.javafx.whitewoodcity.jvg.JVG;
 import io.javafx.whitewoodcity.jvg.JsonKeys;
+import io.javafx.whitewoodcity.transition.FrameJsonKeys;
 import io.javafx.whitewoodcity.transition.RotateJsonKeys;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
@@ -176,6 +177,11 @@ public class MainMenu extends MenuBar {
         json.put(JsonKeys.JVG.key(), jvg);
         json.put(JsonKeys.ORDER.key(), order);
         json.put(JsonKeys.ROTATE_COUNT.key(), rotateCount);
+
+        var action = EditorApp.getEditorApp().bottomPane.getCurrentTransitionJson();
+        var actions = new JsonObject();
+        actions.put(FrameJsonKeys.DEFAULT_TRANSITION_NAME.key(), action);
+        json.put(JsonKeys.ACTIONS.key(), actions);
 
         Files.write(Paths.get(file.getPath()), json.toString().getBytes());
       } catch (IOException e) {

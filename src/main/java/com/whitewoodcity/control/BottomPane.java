@@ -475,20 +475,7 @@ public class BottomPane extends Pane {
       chooser.setInitialFileName("name.act");
       var file = chooser.showSaveDialog(this.getScene().getWindow());
       if(file!=null) {
-        var json = new JsonObject();
-
-        for (var item : EditorApp.getEditorApp().leftColumn.getTreeItems()) {
-          var animationData = new JsonArray();
-
-          var jsons = keyFrames.stream().map(kf -> extractJsonFromNode(kf.getTimeInSeconds() * 1000, kf.getRectBiMap().get(item))).toList();
-          animationData.addAll(new JsonArray(jsons));
-
-          var texture = keyFrames.getFirst().getRectBiMap().get(item);
-          var jsonNode = extractJsonFromNode(totalTime.getDouble() * 1000, texture);
-          animationData.add(jsonNode);
-
-          json.put(EditorApp.getEditorApp().leftColumn.getText(item),animationData);
-        }
+        var json = getCurrentTransitionJson();
 
         try {
           Files.write(Paths.get(file.getPath()), json.toString().getBytes());
@@ -535,5 +522,23 @@ public class BottomPane extends Pane {
     dialog.getDialogPane().lookupButton(okButtonType);
 
     dialog.showAndWait();
+  }
+
+  public JsonObject getCurrentTransitionJson(){
+    var json = new JsonObject();
+
+    for (var item : EditorApp.getEditorApp().leftColumn.getTreeItems()) {
+      var animationData = new JsonArray();
+
+      var jsons = keyFrames.stream().map(kf -> extractJsonFromNode(kf.getTimeInSeconds() * 1000, kf.getRectBiMap().get(item))).toList();
+      animationData.addAll(new JsonArray(jsons));
+
+      var texture = keyFrames.getFirst().getRectBiMap().get(item);
+      var jsonNode = extractJsonFromNode(totalTime.getDouble() * 1000, texture);
+      animationData.add(jsonNode);
+
+      json.put(EditorApp.getEditorApp().leftColumn.getText(item),animationData);
+    }
+    return json;
   }
 }
