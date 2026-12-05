@@ -178,7 +178,8 @@ public class MainMenu extends MenuBar {
         json.put(JsonKeys.ORDER.key(), order);
         json.put(JsonKeys.ROTATE_COUNT.key(), rotateCount);
 
-        var action = EditorApp.getEditorApp().bottomPane.getCurrentTransitionJson();
+        var bottomPane = EditorApp.getEditorApp().bottomPane;
+        var action = bottomPane.keyFrames.size() ==1 ? bottomPane.getCurrentFrameJson():bottomPane.getCurrentTransitionJson();
         var actions = new JsonObject();
         actions.put(FrameJsonKeys.DEFAULT_TRANSITION_NAME.key(), action);
         json.put(JsonKeys.ACTIONS.key(), actions);

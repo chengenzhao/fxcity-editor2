@@ -392,12 +392,13 @@ public class BottomPane extends Pane {
       chooser.setInitialFileName("idle.act");
       var file = chooser.showSaveDialog(this.getScene().getWindow());
       if(file!=null) {
-        var json = new JsonObject();
-        for (var item : EditorApp.getEditorApp().leftColumn.getTreeItems()) {
-          var rect = map.get(item);
-          var obj = extractJsonFromNode(rect);
-          json.put(EditorApp.getEditorApp().leftColumn.getText(item),obj);
-        }
+//        var json = new JsonObject();
+//        for (var item : EditorApp.getEditorApp().leftColumn.getTreeItems()) {
+//          var rect = map.get(item);
+//          var obj = extractJsonFromNode(rect);
+//          json.put(EditorApp.getEditorApp().leftColumn.getText(item),obj);
+//        }
+        var json = getCurrentFrameJson();
         try {
           Files.write(Paths.get(file.getPath()), json.toString().getBytes());
         } catch (IOException e) {
@@ -538,6 +539,17 @@ public class BottomPane extends Pane {
       animationData.add(jsonNode);
 
       json.put(EditorApp.getEditorApp().leftColumn.getText(item),animationData);
+    }
+    return json;
+  }
+
+  public JsonObject getCurrentFrameJson(){
+    var json = new JsonObject();
+    var map = currentFrame.getRectBiMap();
+    for (var item : EditorApp.getEditorApp().leftColumn.getTreeItems()) {
+      var rect = map.get(item);
+      var obj = extractJsonFromNode(rect);
+      json.put(EditorApp.getEditorApp().leftColumn.getText(item),obj);
     }
     return json;
   }
