@@ -8,7 +8,9 @@ import com.whitewoodcity.fxcityeditor.EditorApp;
 import com.whitewoodcity.fxcityeditor.GameApp;
 import com.whitewoodcity.node.EditableRectangle;
 import io.javafx.whitewoodcity.jvg.JVG;
+import io.javafx.whitewoodcity.jvg.JsonKeys;
 import io.javafx.whitewoodcity.transition.RotateJsonKeys;
+import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -18,6 +20,7 @@ public class MainMenu extends MenuBar {
   Menu fileMenu = new Menu("Files");
   MenuItem save = new MenuItem("Save");
   MenuItem load = new MenuItem("Load");
+  MenuItem export = new MenuItem("Export");
   MenuItem clear = new MenuItem("Clear");
   MenuItem clearBitmap = new MenuItem("Clear bitmaps ");
 
@@ -35,7 +38,7 @@ public class MainMenu extends MenuBar {
   public static final String TOTAL_TIME = "totalTime";
 
   public MainMenu() {
-    fileMenu.getItems().addAll(save, load, clear, clearBitmap);
+    fileMenu.getItems().addAll(save, load, export, clear, clearBitmap);
     settingMenu.getItems().addAll(globalSetting, solid, improveFill);
     this.getMenus().addAll(fileMenu, settingMenu);
 
@@ -141,6 +144,39 @@ public class MainMenu extends MenuBar {
         json.put(KEY_FRAMES, EditorApp.getEditorApp().bottomPane.buildTransitionJson());
         json.put(INHERITANCE, buildInheritanceJson());
         json.put(TOTAL_TIME, EditorApp.getEditorApp().bottomPane.totalTime.getValue());
+        Files.write(Paths.get(file.getPath()), json.toString().getBytes());
+      } catch (IOException e) {
+        throw new RuntimeException(e);
+      }
+    });
+
+    export.setOnAction(_->{
+      clearBitmap();
+      var fileChooser = new FileChooser();
+      fileChooser.setTitle("What file would you like to save?");
+      fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("json files", "*.json"));
+      fileChooser.setInitialFileName("sprite");
+      var file = fileChooser.showSaveDialog(this.getScene().getWindow());
+      if (file == null) return;
+      try {
+        var json = new JsonObject();
+        var jvg = new JsonObject();
+        var order = new JsonArray();
+        var rotateCount = new JsonObject();
+
+        for (var item : EditorApp.getEditorApp().leftColumn.getTreeItems()) {
+          var rect = EditorApp.getEditorApp().bottomPane.keyFrames.getFirst().getRectBiMap().get(item);
+          if (rect.getNode() instanceof JVG node) {
+            var filename = EditorApp.getEditorApp().leftColumn.getText(item);
+            jvg.put(filename,node.toJson());
+            order.add(filename);
+            rotateCount.put(filename, node.getTransforms().size());
+          }
+        }
+        json.put(JsonKeys.JVG.key(), jvg);
+        json.put(JsonKeys.ORDER.key(), order);
+        json.put(JsonKeys.ROTATE_COUNT.key(), rotateCount);
+
         Files.write(Paths.get(file.getPath()), json.toString().getBytes());
       } catch (IOException e) {
         throw new RuntimeException(e);
