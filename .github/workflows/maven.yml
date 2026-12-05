@@ -20,9 +20,9 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@7
     - name: Set up JDK 27
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         java-version: '27'
         distribution: 'liberica'
@@ -41,7 +41,7 @@ jobs:
         jpackage `
           --type exe `
           --name "FXCity Editor" `
-          --app-version "2.3.1" `
+          --app-version "2.3.2" `
           --module com.whitewoodcity.fxcityeditor/com.whitewoodcity.fxcityeditor.EditorApp `
           --module-path “target/classes” `
           --runtime-image target/app `
