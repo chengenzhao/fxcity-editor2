@@ -170,7 +170,7 @@ public class MainMenu extends MenuBar {
           if (rect.getNode() instanceof JVG node) {
             var filename = EditorApp.getEditorApp().leftColumn.getText(item);
             jvg.put(filename,node.toJson());
-            order.add(filename);
+            order.add(0,filename);
             rotateCount.put(filename, node.getTransforms().size());
           }
         }
